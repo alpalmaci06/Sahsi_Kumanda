@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Şahsi TV Kumanda</title>
+    <style>
+        :root {
+            --bg: #121214;
+            --card: #1e1e24;
+            --btn: #2a2a32;
+            --btn-active: #3f3f4e;
+            --text: #f4f4f6;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 16px;
+            background: var(--bg); color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex; justify-content: center;
+        }
+        .remote {
+            width: 100%; max-width: 360px;
+            background: var(--card); border-radius: 28px;
+            padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            display: flex; flex-direction: column; gap: 16px;
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 13px; color: #9ca3af;
+        }
+        button {
+            border: none; border-radius: 14px;
+            background: var(--btn); color: var(--text);
+            font-size: 15px; font-weight: 600;
+            padding: 14px; cursor: pointer;
+            transition: transform 0.08s, background 0.15s;
+        }
+        button:active { transform: scale(0.94); background: var(--btn-active); }
+        .row { display: grid; gap: 12px; }
+        .cols-2 { grid-template-columns: 1fr 1fr; }
+        .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .power { background: var(--danger); color: white; }
+        .netflix { background: #b91c1c; color: white; }
+        .youtube { background: #dc2626; color: white; }
+        
+        /* D-Pad (Yön Tuşları) */
+        .dpad {
+            display: grid;
+            grid-template-areas:
+                ". up ."
+                "left ok right"
+                ". down .";
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            background: #16161a; padding: 14px; border-radius: 24px;
+        }
+        .up { grid-area: up; }
+        .down { grid-area: down; }
+        .left { grid-area: left; }
+        .right { grid-area: right; }
+        .ok { grid-area: ok; background: var(--accent); border-radius: 50%; aspect-ratio: 1; }
+
+        /* Klavye Alanı */
+        .text-box { display: flex; gap: 8px; }
+        input {
+            flex: 1; background: #16161a; border: 1px solid #32323d;
+            border-radius: 12px; padding: 12px; color: white; font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="remote">
+    <div class="header">
+        <span>Profilo Android TV (192.168.1.105)</span>
+        <button style="padding: 6px 10px; font-size: 12px;" onclick="reconnect()">↻ Bağlan</button>
+    </div>
+
+    <!-- Üst Kontrol: Güç ve Sessiz -->
+    <div class="row cols-2">
+        <button class="power" onclick="sendKey(26)">⏻ Güç</button>
+        <button onclick="sendKey(164)">🔇 Sessiz</button>
+    </div>
+
+    <!-- Uygulama Kısayolları -->
+    <div class="row cols-2">
+        <button class="netflix" onclick="openApp('netflix')">NETFLIX</button>
+        <button class="youtube" onclick="openApp('youtube')">YouTube</button>
+    </div>
+
+    <!-- Yön Tuşları (D-Pad) -->
+    <div class="dpad">
+        <button class="up" onclick="sendKey(19)">▲</button>
+        <button class="left" onclick="sendKey(21)">◀</button>
+        <button class="ok" onclick="sendKey(23)">OK</button>
+        <button class="right" onclick="sendKey(22)">▶</button>
+        <button class="down" onclick="sendKey(20)">▼</button>
+    </div>
+
+    <!-- Navigasyon: Geri, Ana Ekran (Menü), Seçenekler Menüsü -->
+    <div class="row cols-3">
+        <button onclick="sendKey(4)">↩ Geri</button>
+        <button onclick="sendKey(3)">⌂ Ana Menü</button>
+        <button onclick="sendKey(82)">☰ Seçenek</button>
+    </div>
+
+    <!-- Ses ve Kanal Kontrolleri -->
+    <div class="row cols-2">
+        <button onclick="sendKey(24)">Ses +</button>
+        <button onclick="sendKey(166)">Kanal +</button>
+        <button onclick="sendKey(25)">Ses -</button>
+        <button onclick="sendKey(167)">Kanal -</button>
+    </div>
+
+    <!-- Hızlı Metin Gönderme -->
+    <div class="text-box">
+        <input type="text" id="tvText" placeholder="TV'ye metin yaz..." onkeydown="if(event.key==='Enter') sendText()">
+        <button onclick="sendText()">Gönder</button>
+    </div>
+</div>
+
+<script>
+    function haptic() {
+        if (navigator.vibrate) navigator.vibrate(15);
+    }
+
+    async function sendKey(code) {
+        haptic();
+        await fetch(`/api/key/${code}`, { method: 'POST' });
+    }
+
+    async function openApp(name) {
+        haptic();
+        await fetch(`/api/app/${name}`, { method: 'POST' });
+    }
+
+    async function sendText() {
+        const input = document.getElementById('tvText');
+        if (!input.value.trim()) return;
+        await fetch('/api/text', { method: 'POST', body: input.value });
+        input.value = '';
+    }
+
+    async function reconnect() {
+        haptic();
+        const res = await fetch('/api/reconnect', { method: 'POST' });
+        const data = await res.json();
+        alert('ADB Durumu: ' + data.result);
+    }
+</script>
+</body>
+</html>
