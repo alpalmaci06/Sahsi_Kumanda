@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Sahsi_kumanda")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+431e9c197aff34a4ae93958b20c7f76d43993d31")]
 [assembly: System.Reflection.AssemblyProductAttribute("Sahsi_kumanda")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Sahsi_kumanda")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

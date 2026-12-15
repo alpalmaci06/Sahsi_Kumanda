@@ -41,3 +41,4 @@
 /Users/alpalmaci/Desktop/Sahsi_kumanda/obj/Debug/net11.0/ref/Sahsi_kumanda.dll
 /Users/alpalmaci/Desktop/Sahsi_kumanda/obj/Debug/net11.0/Sahsi_ku.EEC4FEAA.Up2Date
 /Users/alpalmaci/Desktop/Sahsi_kumanda/obj/Debug/net11.0/compressed/knzdgnuyz2-{0}-pb7cytqvn9-pb7cytqvn9.gz
+/Users/alpalmaci/Desktop/Sahsi_kumanda/obj/Debug/net11.0/Sahsi_kumanda.sourcelink.json
